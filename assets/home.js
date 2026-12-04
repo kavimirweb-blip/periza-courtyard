@@ -7,7 +7,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 /* ---------- films: loaded when near, played only in view ---------- */
 const seen=new Set();
 const play=v=>{if(!paused&&!still&&v.dataset.on==='1')v.play().catch(()=>{})};
-const near=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.dataset.src&&!v.src&&!still){v.src=v.dataset.src;near.unobserve(v)}}),{rootMargin:'500px 200px'});
+const near=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&v.dataset.src&&!v.src&&!still){v.src=v.dataset.src;near.unobserve(v);play(v)}}),{rootMargin:'500px 200px'});
 const view=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;v.dataset.on=e.isIntersecting?'1':'0';e.isIntersecting?play(v):v.pause()}),{threshold:.2});
 function films(root=document){$$('video[data-src]',root).forEach(v=>{if(seen.has(v))return;seen.add(v);v.muted=true;near.observe(v);view.observe(v);v.addEventListener('canplay',()=>play(v))});seen.forEach(v=>{if(!v.isConnected){seen.delete(v);near.unobserve(v);view.unobserve(v)}})}
 function setPaused(p){paused=p;seen.forEach(v=>p?v.pause():play(v))}
